@@ -381,7 +381,7 @@
       <div class="field-group">
         <label for="tglClaim">TANGGAL CLAIM</label>
         <div class="input-wrap">
-          <input type="text" id="tglClaim" placeholder="DD/MM/YYYY" oninput="updatePreview()" />
+          <input type="text" id="tglClaim" placeholder="MM/DD/YYYY" oninput="updatePreview()" />
           <button type="button" class="btn-mini" onclick="triggerBolt(); setToday();">Hari Ini</button>
         </div>
       </div>
@@ -589,10 +589,10 @@
   /* ================= LOGIKA FORM & PERHITUNGAN ================= */
   function getFormattedToday() {
     const now = new Date();
-    const dd = String(now.getDate()).padStart(2, '0');
     const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
     const yyyy = now.getFullYear();
-    return `${dd}/${mm}/${yyyy}`;
+    return `${mm}/${dd}/${yyyy}`;
   }
 
   function cleanValue(val) {
