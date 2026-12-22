@@ -173,7 +173,7 @@
 
     .grid-form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
@@ -184,8 +184,8 @@
       gap: 6px;
     }
 
-    .field-group.full {
-      grid-column: 1 / -1;
+    .field-group.span-2 {
+      grid-column: span 2;
     }
 
     label {
@@ -224,31 +224,6 @@
       box-shadow: 0 0 12px var(--accent-glow);
     }
 
-    .max-wd-box {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px dashed rgba(248, 113, 113, 0.55);
-      background: rgba(127, 29, 29, 0.35);
-      color: #fee2e2;
-      font-size: 0.98rem;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 40px;
-    }
-
-    .max-wd-tag {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(239, 68, 68, 0.28);
-      color: #fecaca;
-      font-weight: 600;
-    }
-
     .btn-mini {
       padding: 0 10px;
       border-radius: 8px;
@@ -269,12 +244,13 @@
 
     .btn-mini:active,
     .btn-copy:active,
+    .btn-copy-text:active,
     .btn-reset:active {
       transform: scale(0.97);
     }
 
     .preview-box {
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       overflow-x: auto;
       border-radius: 10px;
       border: 1px solid rgba(248, 113, 113, 0.35);
@@ -309,13 +285,58 @@
       white-space: nowrap;
     }
 
+    /* Kotak preview hasil COPY TEXT (PREVIEW YA BOS) */
+    .text-preview-box {
+      margin-bottom: 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      background: rgba(18, 5, 8, 0.72);
+      overflow: hidden;
+    }
+
+    .text-preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: rgba(127, 29, 29, 0.55);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #fde68a;
+      text-transform: uppercase;
+    }
+
+    .text-preview-badge {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+    }
+
+    .text-preview-body {
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #fffbeb;
+      font-weight: 700;
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: all;
+    }
+
     .actions {
       display: flex;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .btn-copy {
       flex: 1;
+      min-width: 160px;
       padding: 13px 18px;
       border: none;
       border-radius: 10px;
@@ -336,6 +357,35 @@
 
     .btn-copy.copied {
       background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-copy-text {
+      flex: 1;
+      min-width: 160px;
+      padding: 13px 18px;
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.85), rgba(185, 28, 28, 0.72));
+      color: #fef3c7;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.22);
+      transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .btn-copy-text:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(251, 191, 36, 0.35);
+      color: #fff;
+    }
+
+    .btn-copy-text.copied {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: rgba(167, 243, 208, 0.8);
+      color: #fff;
       box-shadow: 0 4px 16px rgba(16, 185, 129, 0.45);
     }
 
@@ -362,6 +412,16 @@
       color: #fda4af;
       min-height: 20px;
       font-weight: 600;
+    }
+
+    @media (max-width: 720px) {
+      .grid-form {
+        grid-template-columns: 1fr;
+      }
+
+      .field-group.span-2 {
+        grid-column: auto;
+      }
     }
   </style>
 </head>
@@ -405,19 +465,10 @@
         <input type="text" id="userTo" placeholder="Contoh: 100.000 atau 12.5" oninput="updatePreview()" />
       </div>
 
-      <!-- MAX WD (DISPLAY SAJA: TO DIKALI 16, TIDAK TER-COPY KE SHEET) -->
-      <div class="field-group">
-        <label>MAX WD</label>
-        <span class="mini-note">Hanya tampilkan hasil perkalian (tidak ikut copy)</span>
-        <div class="max-wd-box">
-          <span id="maxWdDisplay">-</span>
-          <span class="max-wd-tag">Display Only</span>
-        </div>
-      </div>
-
-      <!-- BUKTI CLAIM -->
-      <div class="field-group full">
+      <!-- BUKTI CLAIM (DI POSISI KOTAK MAX WD SEBELUMNYA) -->
+      <div class="field-group span-2">
         <label for="buktiClaim">BUKTI CLAIM</label>
+        <span class="mini-note">Tempel Bukti Claim disini ya bos</span>
         <input type="text" id="buktiClaim" placeholder="Tempel Bukti Claim disini ya bos..." oninput="updatePreview()" />
       </div>
     </div>
@@ -446,8 +497,18 @@
       </table>
     </div>
 
+    <!-- PREVIEW HASIL COPY TEXT (PREVIEW YA BOS) -->
+    <div class="text-preview-box">
+      <div class="text-preview-head">
+        <span>TEXT ANNOUNCE UNTUK GROUP</span>
+        <span class="text-preview-badge">PREVIEW YA BOS</span>
+      </div>
+      <div id="prevTelegramText" class="text-preview-body"></div>
+    </div>
+
     <div class="actions">
-      <button type="button" id="copyBtn" class="btn-copy" onclick="triggerBolt(); copyAllToSheet();">COPY ALL !</button>
+      <button type="button" id="copyBtn" class="btn-copy" onclick="triggerBolt(); copyAllToSheet();">COPY DOC</button>
+      <button type="button" id="copyTextBtn" class="btn-copy-text" onclick="triggerBolt(); copyTelegramText();">COPY TEXT</button>
       <button type="button" class="btn-reset" onclick="triggerBolt(); clearInputs();">CLEAR</button>
     </div>
 
@@ -642,6 +703,15 @@
     return (a * b) / scale;
   }
 
+  function addExact(a, b) {
+    const aStr = String(a);
+    const bStr = String(b);
+    const aDec = aStr.includes('.') ? aStr.split('.')[1].length : 0;
+    const bDec = bStr.includes('.') ? bStr.split('.')[1].length : 0;
+    const scale = Math.pow(10, Math.max(aDec, bDec));
+    return (Math.round(a * scale) + Math.round(b * scale)) / scale;
+  }
+
   function formatIdNumber(num) {
     if (!Number.isFinite(num)) return '-';
     return new Intl.NumberFormat('id-ID', {
@@ -653,21 +723,112 @@
   function computeToAndMaxWd(rawTo) {
     const cleaned = cleanValue(rawTo);
     if (!cleaned) {
-      return { toText: '-', maxWdText: '-' };
+      return { baseNum: NaN, toText: '-', maxWdText: '-' };
     }
 
     const baseNum = parseDecimalNumber(cleaned);
     if (Number.isNaN(baseNum)) {
-      return { toText: cleaned, maxWdText: '-' };
+      return { baseNum: NaN, toText: cleaned, maxWdText: '-' };
     }
 
     const toVal = multiplyExact(baseNum, 24);
     const maxWdVal = multiplyExact(baseNum, 16);
 
     return {
+      baseNum,
       toText: formatIdNumber(toVal),
       maxWdText: formatIdNumber(maxWdVal)
     };
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildTelegramTextLines() {
+    const userId = cleanValue(document.getElementById('userId').value) || '-';
+    const rawTo = document.getElementById('userTo').value;
+    const { baseNum, toText, maxWdText } = computeToAndMaxWd(rawTo);
+
+    let depositLine;
+    if (Number.isFinite(baseNum)) {
+      const depoFormatted = formatIdNumber(baseNum);
+      const sumDepo = addExact(baseNum, baseNum);
+      const sumFormatted = formatIdNumber(sumDepo);
+      depositLine = `${depoFormatted} + ${depoFormatted} = ${sumFormatted} X TO 12`;
+    } else {
+      const rawClean = cleanValue(rawTo) || '-';
+      depositLine = `${rawClean} + ${rawClean} = - X TO 12`;
+    }
+
+    const wajibToTotal = toText === '-' ? '-' : toText;
+    const maxWdFinal = maxWdText === '-' ? '-' : maxWdText;
+
+    return [
+      `USER ID > ${userId}`,
+      `CLAIM BONUS > NEW MEMBER`,
+      `DEPOSIT > ${depositLine}`,
+      `WAJIB TO TOTAL > ${wajibToTotal}`,
+      `MAX WD > ${maxWdFinal}`,
+      `SISA SALDO WAJIB MAIN SAMPAI HABIS.`
+    ];
+  }
+
+  async function writeRichBoldClipboard(lines) {
+    const plainText = lines.join('\n');
+    const htmlText = lines.map(line => `<b>${escapeHtml(line)}</b>`).join('<br>');
+
+    if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+      try {
+        const item = new ClipboardItem({
+          'text/plain': new Blob([plainText], { type: 'text/plain' }),
+          'text/html': new Blob([htmlText], { type: 'text/html' })
+        });
+        await navigator.clipboard.write([item]);
+        return;
+      } catch (_) {
+        // Fallback ke copy event HTML di bawah
+      }
+    }
+
+    await new Promise((resolve) => {
+      const onCopy = (e) => {
+        e.preventDefault();
+        if (e.clipboardData) {
+          e.clipboardData.setData('text/html', htmlText);
+          e.clipboardData.setData('text/plain', plainText);
+        }
+        document.removeEventListener('copy', onCopy);
+        resolve();
+      };
+
+      document.addEventListener('copy', onCopy);
+      const temp = document.createElement('div');
+      temp.contentEditable = 'true';
+      temp.innerHTML = htmlText;
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      document.body.appendChild(temp);
+
+      const range = document.createRange();
+      range.selectNodeContents(temp);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+
+      try {
+        document.execCommand('copy');
+      } finally {
+        sel.removeAllRanges();
+        document.body.removeChild(temp);
+        document.removeEventListener('copy', onCopy);
+        resolve();
+      }
+    });
   }
 
   function setToday() {
@@ -677,14 +838,18 @@
 
   function updatePreview() {
     const rawTo = document.getElementById('userTo').value;
-    const { toText, maxWdText } = computeToAndMaxWd(rawTo);
+    const { toText } = computeToAndMaxWd(rawTo);
 
     document.getElementById('prevTgl').textContent = cleanValue(document.getElementById('tglClaim').value) || '-';
     document.getElementById('prevId').textContent = cleanValue(document.getElementById('userId').value) || '-';
     document.getElementById('prevIp').textContent = cleanValue(document.getElementById('userIp').value) || '-';
     document.getElementById('prevTo').textContent = toText;
-    document.getElementById('maxWdDisplay').textContent = maxWdText;
     document.getElementById('prevBukti').textContent = cleanValue(document.getElementById('buktiClaim').value) || '-';
+
+    const telegramLines = buildTelegramTextLines();
+    document.getElementById('prevTelegramText').innerHTML = telegramLines
+      .map(line => `<b>${escapeHtml(line)}</b>`)
+      .join('<br>');
   }
 
   async function copyAllToSheet() {
@@ -700,12 +865,12 @@
     try {
       await navigator.clipboard.writeText(rowData);
       const btn = document.getElementById('copyBtn');
-      btn.textContent = 'COPIED ALL !';
+      btn.textContent = 'COPIED DOC !';
       btn.classList.add('copied');
       showToast('SUDAH TERCOPY BOS!');
 
       setTimeout(() => {
-        btn.textContent = 'COPY ALL !';
+        btn.textContent = 'COPY DOC';
         btn.classList.remove('copied');
       }, 2000);
     } catch (err) {
@@ -717,6 +882,21 @@
       document.body.removeChild(temp);
       showToast('SUDAH TERCOPY BOS!');
     }
+  }
+
+  async function copyTelegramText() {
+    const lines = buildTelegramTextLines();
+    await writeRichBoldClipboard(lines);
+
+    const btn = document.getElementById('copyTextBtn');
+    btn.textContent = 'COPIED TEXT !';
+    btn.classList.add('copied');
+    showToast('TEXT BOLD SIAP PASTE KE TELEGRAM BOS!');
+
+    setTimeout(() => {
+      btn.textContent = 'COPY TEXT';
+      btn.classList.remove('copied');
+    }, 2000);
   }
 
   function clearInputs() {
